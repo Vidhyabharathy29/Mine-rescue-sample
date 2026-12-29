@@ -58,6 +58,10 @@
       this.exitUnlocked = false;
       this.oxygen = lvl.oxygen;
       this.maxOxygen = lvl.oxygen;
+      this.shiftingGates = (lvl.shiftingGates || []).map(([x, y]) => ({ x, y }));
+      this.shiftInterval = lvl.shiftInterval || 0;
+      this.shiftTimer = this.shiftInterval;
+      this.shiftPhaseOpen = true;
       this.physicsTimer = 0;
       this.moveTimer = 0;
 
@@ -439,12 +443,32 @@
         }
       }
 
-      // Oxygen drain
+      // Oxygen drain (acts as countdown timer)
       this.oxygen -= dt;
       if (this.oxygen <= 0) {
         this.oxygen = 0;
-        this.triggerGameOver("Oxygen reserves depleted.");
+        this.triggerGameOver("Time ran out! Oxygen reserves depleted.");
         return;
+      }
+
+      // Shifting tunnel geometry for levels that define shifting gates
+      if (this.shiftingGates.length > 0 && this.shiftInterval > 0) {
+        this.shiftTimer -= dt;
+        if (this.shiftTimer <= 0) {
+          this.shiftTimer = this.shiftInterval;
+          this.shiftPhaseOpen = !this.shiftPhaseOpen;
+          let changed = false;
+          for (const g of this.shiftingGates) {
+            if (this.player.x === g.x && this.player.y === g.y) continue;
+            this.grid[g.y][g.x] = this.shiftPhaseOpen ? TILE.EMPTY : TILE.WALL;
+            this.spawnParticles(g.x, g.y, "#8b95a5", 5);
+            changed = true;
+          }
+          if (changed) {
+            this.shake = Math.max(this.shake, 3);
+            this.sound.boulderThud();
+          }
+        }
       }
 
       // Gravity tick
@@ -464,6 +488,7 @@
         rescued: this.rescuedMiners,
         total: this.totalMiners,
         oxygenPct: Math.max(0, Math.round((this.oxygen / this.maxOxygen) * 100)),
+        timeLeft: Math.ceil(Math.max(0, this.oxygen)),
         score: this.score,
       });
     }

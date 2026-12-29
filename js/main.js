@@ -55,10 +55,10 @@
   }
 
   const game = new window.MineRescueGame(canvas, sound, {
-    onHudUpdate({ levelIndex, levelName, rescued, total, oxygenPct, score }) {
+    onHudUpdate({ levelIndex, levelName, rescued, total, oxygenPct, timeLeft, score }) {
       levelLabel.textContent = `Level ${levelIndex + 1} — ${levelName}`;
       hudMiners.textContent = `${rescued} / ${total}`;
-      hudOxygen.textContent = `${oxygenPct}%`;
+      hudOxygen.textContent = `${oxygenPct}% · ${timeLeft}s`;
       oxygenFill.style.width = `${oxygenPct}%`;
       oxygenFill.classList.toggle("low", oxygenPct <= 25);
       hudScore.textContent = String(score);

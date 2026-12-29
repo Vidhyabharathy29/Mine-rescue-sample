@@ -39,6 +39,27 @@
       // Highlight unstable tunnel zones beneath boulders so players can spot danger early
       this.drawUnstableZones(ctx, state.grid, time);
 
+      // Highlight shifting tunnel gates (Level 2+ Collapse Zone)
+      if (state.shiftingGates && state.shiftingGates.length > 0) {
+        const warning = state.shiftTimer <= 1.2;
+        const alpha = warning ? 0.55 + 0.35 * Math.sin(time * 16) : 0.35;
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = warning ? 2.5 : 1.5;
+        ctx.strokeStyle = warning
+          ? `rgba(255, 110, 75, ${alpha.toFixed(2)})`
+          : `rgba(245, 176, 39, ${alpha.toFixed(2)})`;
+        for (const g of state.shiftingGates) {
+          ctx.strokeRect(
+            g.x * TILE_SIZE + 3,
+            g.y * TILE_SIZE + 3,
+            TILE_SIZE - 6,
+            TILE_SIZE - 6
+          );
+        }
+        ctx.restore();
+      }
+
       // Subtle grid lines for spatial clarity
       ctx.strokeStyle = "rgba(255, 255, 255, 0.025)";
       ctx.lineWidth = 1;

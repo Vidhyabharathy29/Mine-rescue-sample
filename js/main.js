@@ -286,7 +286,7 @@
   });
 
   // On-screen touch / pointer D-pad
-  document.querySelectorAll(".dpad-btn").forEach((btn) => {
+  document.querySelectorAll(".dpad-btn[data-dir]").forEach((btn) => {
     const dir = btn.dataset.dir;
     const press = (e) => {
       e.preventDefault();
@@ -299,4 +299,14 @@
     btn.addEventListener("pointerleave", release);
     btn.addEventListener("pointercancel", release);
   });
+
+  const btnTouchRescue = document.getElementById("btn-touch-rescue");
+  if (btnTouchRescue) {
+    btnTouchRescue.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (game.phase === "playing") {
+        game.interact();
+      }
+    });
+  }
 })();

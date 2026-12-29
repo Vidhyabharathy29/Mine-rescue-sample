@@ -195,13 +195,16 @@
       </div>
 
       <!-- Touch Controls for Mobile / Small Screens -->
-      <div class="touch-controls" aria-label="On-screen movement controls">
-        <button type="button" class="dpad-btn up" data-dir="up" aria-label="Move Up">▲</button>
-        <div class="dpad-middle">
-          <button type="button" class="dpad-btn" data-dir="left" aria-label="Move Left">◀</button>
-          <button type="button" class="dpad-btn" data-dir="down" aria-label="Move Down">▼</button>
-          <button type="button" class="dpad-btn" data-dir="right" aria-label="Move Right">▶</button>
+      <div class="touch-controls" aria-label="On-screen movement and rescue controls">
+        <div class="dpad-cluster">
+          <button type="button" class="dpad-btn up" data-dir="up" aria-label="Move Up">▲</button>
+          <div class="dpad-middle">
+            <button type="button" class="dpad-btn" data-dir="left" aria-label="Move Left">◀</button>
+            <button type="button" class="dpad-btn" data-dir="down" aria-label="Move Down">▼</button>
+            <button type="button" class="dpad-btn" data-dir="right" aria-label="Move Right">▶</button>
+          </div>
         </div>
+        <button type="button" class="dpad-btn action-btn" id="btn-touch-rescue" aria-label="Rescue Worker">Rescue (E)</button>
       </div>
     </main>
 

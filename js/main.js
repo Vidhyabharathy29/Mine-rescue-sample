@@ -5,6 +5,7 @@
   const levelLabel = document.getElementById("level-label");
   const hudMiners = document.getElementById("hud-miners");
   const hudHealth = document.getElementById("hud-health");
+  const hudTime = document.getElementById("hud-time");
   const hudOxygen = document.getElementById("hud-oxygen");
   const oxygenFill = document.getElementById("oxygen-fill");
   const hudScore = document.getElementById("hud-score");
@@ -124,7 +125,11 @@
       }
       lastHealth = health;
       hudMiners.textContent = `${rescued} / ${total}`;
-      hudOxygen.textContent = `${oxygenPct}% · ${timeLeft}s`;
+      const mins = Math.floor(timeLeft / 60);
+      const secs = timeLeft % 60;
+      hudTime.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      hudTime.classList.toggle("time-low", timeLeft <= 15);
+      hudOxygen.textContent = `${oxygenPct}%`;
       oxygenFill.style.width = `${oxygenPct}%`;
       oxygenFill.classList.toggle("low", oxygenPct <= 25);
       hudScore.textContent = String(score);

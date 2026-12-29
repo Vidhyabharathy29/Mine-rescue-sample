@@ -125,6 +125,16 @@ body {
   50% { opacity: 0.4; transform: scale(1.2); }
 }
 
+.stat-value.time-low {
+  color: #ff7b72;
+  animation: timePulse 0.8s ease-in-out infinite;
+}
+
+@keyframes timePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
 .score-bump {
   color: var(--amber-strong);
   display: inline-block;

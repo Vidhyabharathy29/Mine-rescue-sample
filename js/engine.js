@@ -206,13 +206,17 @@
         if (this.exitUnlocked) {
           this.player.x = nx;
           this.player.y = ny;
+          const missionBonus = 500;
           const oxygenBonus = Math.round(this.oxygen * 5);
-          this.score += oxygenBonus;
+          this.score += missionBonus + oxygenBonus;
           this.sound.win();
           this.phase = "win";
           this.emitHud();
           this.callbacks.onWin({
+            levelIndex: this.levelIndex,
             score: this.score,
+            missionBonus,
+            oxygenBonus,
             oxygenPct: Math.round((this.oxygen / this.maxOxygen) * 100),
             isFinal: this.levelIndex + 1 >= LEVELS.length,
           });

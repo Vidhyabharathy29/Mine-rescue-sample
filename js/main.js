@@ -44,10 +44,63 @@
   const btnRetry = document.getElementById("btn-retry");
 
   const sound = new window.SoundFX();
+  const { LEVELS } = window.MineConfig;
+  const STORAGE_KEY = "mine_rescue_progress_v1";
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          unlocked: Math.max(0, Math.min(LEVELS.length - 1, Number(parsed.unlocked) || 0)),
+          completed: Array.isArray(parsed.completed) ? parsed.completed : [],
+        };
+      }
+    } catch (_) {}
+    return { unlocked: 0, completed: [] };
+  }
+
+  function saveProgress(progress) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch (_) {}
+  }
+
+  const progress = loadProgress();
+  let lastScore = 0;
+
+  function renderLevelsGrid() {
+    levelsGrid.innerHTML = "";
+    LEVELS.forEach((lvl, idx) => {
+      const isCompleted = progress.completed.includes(idx);
+      const isAvailable = idx <= progress.unlocked;
+      const status = isCompleted ? "completed" : isAvailable ? "available" : "locked";
+      const badge = isCompleted ? "Completed" : isAvailable ? "Available" : "Locked";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `level-tile ${status}`;
+      btn.disabled = !isAvailable;
+      btn.innerHTML = `
+        <div class="level-num">Level ${idx + 1}</div>
+        <div class="level-name">${lvl.name}</div>
+        <span class="level-badge">${badge}</span>
+      `;
+      if (isAvailable) {
+        btn.addEventListener("click", () => {
+          game.loadLevel(idx, false);
+          game.startGame();
+        });
+      }
+      levelsGrid.appendChild(btn);
+    });
+  }
 
   function showOnlyOverlay(activeOverlay) {
     [
       overlayStart,
+      overlayLevels,
       overlayInstructions,
       overlayAbout,
       overlayPause,
@@ -66,17 +119,31 @@
       oxygenFill.style.width = `${oxygenPct}%`;
       oxygenFill.classList.toggle("low", oxygenPct <= 25);
       hudScore.textContent = String(score);
+      if (score !== lastScore) {
+        lastScore = score;
+        hudScore.classList.remove("score-bump");
+        void hudScore.offsetWidth;
+        hudScore.classList.add("score-bump");
+      }
     },
     onStateChange(phase) {
       if (phase === "playing") showOnlyOverlay(null);
       else if (phase === "paused") showOnlyOverlay(overlayPause);
       else if (phase === "start") showOnlyOverlay(overlayStart);
     },
-    onWin({ score, oxygenPct, isFinal }) {
+    onWin({ levelIndex, score, missionBonus, oxygenBonus, oxygenPct, isFinal }) {
+      if (!progress.completed.includes(levelIndex)) {
+        progress.completed.push(levelIndex);
+      }
+      if (levelIndex + 1 < LEVELS.length && levelIndex + 1 > progress.unlocked) {
+        progress.unlocked = levelIndex + 1;
+      }
+      saveProgress(progress);
+
       winTitle.textContent = isFinal ? "All Shafts Cleared!" : "Shaft Cleared!";
       winMessage.textContent = isFinal
-        ? "Every trapped miner is safely back on the surface."
-        : "All miners extracted safely. Ready for the next shaft?";
+        ? `Every trapped miner is safe! (+${missionBonus} mission bonus, +${oxygenBonus} O₂ bonus)`
+        : `Mission complete! +${missionBonus} bonus & +${oxygenBonus} O₂ bonus awarded.`;
       winScore.textContent = String(score);
       winOxygen.textContent = `${oxygenPct}%`;
       btnNextLevel.textContent = isFinal ? "Play Again" : "Next Shaft";
@@ -90,7 +157,7 @@
     },
     onRescue({ rescued, total, unlocked }) {
       rescueToast.textContent = unlocked
-        ? `Worker rescued! (${rescued}/${total}) — Extraction Lift Unlocked!`
+        ? `Worker rescued! (${rescued}/${total}) +250 pts — Extraction Lift Unlocked!`
         : `Worker rescued! (${rescued}/${total}) +250 pts, +8s O₂`;
       rescueToast.classList.remove("hidden");
       clearTimeout(toastTimer);
@@ -102,6 +169,11 @@
 
   // Buttons
   btnStart.addEventListener("click", () => game.startGame());
+  btnLevels.addEventListener("click", () => {
+    renderLevelsGrid();
+    showOnlyOverlay(overlayLevels);
+  });
+  btnLevelsBack.addEventListener("click", () => showOnlyOverlay(overlayStart));
   btnInstructions.addEventListener("click", () => showOnlyOverlay(overlayInstructions));
   btnInstructionsBack.addEventListener("click", () => showOnlyOverlay(overlayStart));
   btnAbout.addEventListener("click", () => showOnlyOverlay(overlayAbout));

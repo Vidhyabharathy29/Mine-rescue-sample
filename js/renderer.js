@@ -25,12 +25,19 @@
         ctx.translate(dx, dy);
       }
 
-      // Dark excavated shaft background
-      ctx.fillStyle = "#12151a";
+      // Deep underground cavern backdrop
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      bgGrad.addColorStop(0, "#10141a");
+      bgGrad.addColorStop(0.5, "#0c0f14");
+      bgGrad.addColorStop(1, "#090b0f");
+      ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle background grid
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.03)";
+      // Subtle background rock strata & timber supports inside open tunnels
+      this.drawCavernBackdrop(ctx, state.grid, w, h, time);
+
+      // Subtle grid lines for spatial clarity
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.025)";
       ctx.lineWidth = 1;
       for (let x = 0; x <= GRID_COLS; x++) {
         ctx.beginPath();
@@ -54,10 +61,10 @@
 
           switch (tile) {
             case TILE.DIRT:
-              this.drawDirt(ctx, px, py, x, y);
+              this.drawDirt(ctx, px, py, x, y, state.grid);
               break;
             case TILE.WALL:
-              this.drawWall(ctx, px, py);
+              this.drawWall(ctx, px, py, x, y);
               break;
             case TILE.BOULDER:
               this.drawBoulder(ctx, px, py, state.fallingSet.has(`${x},${y}`));
@@ -123,36 +130,137 @@
       ctx.restore();
     }
 
-    drawDirt(ctx, px, py, gx, gy) {
-      ctx.fillStyle = (gx + gy) % 2 === 0 ? "#5a3d28" : "#533824";
+    drawCavernBackdrop(ctx, grid, w, h, time) {
+      // Distant horizontal rock strata across the whole mine
+      ctx.fillStyle = "rgba(40, 48, 60, 0.16)";
+      for (let y = 0; y < GRID_ROWS; y++) {
+        if (y % 2 === 0) {
+          ctx.fillRect(0, y * TILE_SIZE + 8, w, 12);
+        }
+      }
+
+      // Draw tunnel timber supports, cables, and occasional warm wall lanterns in open tunnels
+      for (let y = 1; y < GRID_ROWS - 1; y++) {
+        for (let x = 1; x < GRID_COLS - 1; x++) {
+          const tile = grid[y][x];
+          if (tile === TILE.DIRT || tile === TILE.WALL) continue;
+
+          const px = x * TILE_SIZE;
+          const py = y * TILE_SIZE;
+
+          // Subtle recessed stone wall texture behind tunnels
+          ctx.fillStyle = (x + y) % 2 === 0 ? "rgba(255,255,255,0.018)" : "rgba(0,0,0,0.06)";
+          ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+
+          // Timber support beam directly underneath a solid ceiling
+          if (grid[y - 1][x] === TILE.WALL) {
+            ctx.fillStyle = "#3a2818";
+            ctx.fillRect(px, py, TILE_SIZE, 5);
+            ctx.fillStyle = "#4f3722";
+            ctx.fillRect(px, py, TILE_SIZE, 2);
+
+            // Side vertical timber posts at repeating intervals
+            if (x % 3 === 0) {
+              ctx.fillStyle = "#2d1f13";
+              ctx.fillRect(px + 2, py, 4, TILE_SIZE);
+              ctx.fillRect(px + TILE_SIZE - 6, py, 4, TILE_SIZE);
+            }
+          }
+
+          // Hanging mine cable along wide horizontal corridors
+          if (x % 2 === 0 && grid[y - 1][x] === TILE.EMPTY && grid[y][x - 1] !== TILE.WALL) {
+            ctx.strokeStyle = "rgba(95, 108, 128, 0.22)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(px, py + 4);
+            ctx.quadraticCurveTo(px + TILE_SIZE / 2, py + 11, px + TILE_SIZE, py + 4);
+            ctx.stroke();
+          }
+
+          // Warm hanging lantern at select intersections for atmosphere and tunnel readability
+          if ((x * 7 + y * 13) % 19 === 0 && grid[y - 1][x] !== TILE.EMPTY && tile === TILE.EMPTY) {
+            const lx = px + TILE_SIZE / 2;
+            const ly = py + 10;
+            const flicker = 0.85 + 0.15 * Math.sin(time * 6 + x * 2 + y);
+            const halo = ctx.createRadialGradient(lx, ly, 2, lx, ly, 46);
+            halo.addColorStop(0, `rgba(255, 198, 92, ${(0.22 * flicker).toFixed(3)})`);
+            halo.addColorStop(1, "rgba(255, 160, 40, 0)");
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(lx, ly, 46, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#ffd980";
+            ctx.beginPath();
+            ctx.arc(lx, ly, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+    }
+
+    drawDirt(ctx, px, py, gx, gy, grid) {
+      // Base packed underground earth
+      ctx.fillStyle = (gx + gy) % 2 === 0 ? "#4f3523" : "#49301f";
       ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
 
-      // Subtle pebble speckles (deterministic from coordinates)
-      ctx.fillStyle = "#6e4c32";
+      // Subtle horizontal sediment streak
+      ctx.fillStyle = "rgba(32, 19, 11, 0.35)";
+      ctx.fillRect(px, py + 16 + ((gx * 7) % 8), TILE_SIZE, 4);
+
+      // Pebbles and tiny mineral flecks
       const s = (gx * 31 + gy * 17) % 11;
-      ctx.fillRect(px + 6 + s, py + 8, 5, 4);
+      ctx.fillStyle = "#694830";
+      ctx.fillRect(px + 6 + s, py + 7, 5, 4);
       ctx.fillRect(px + 22 - (s % 6), py + 24, 6, 4);
-      ctx.fillStyle = "#3f2a1a";
-      ctx.fillRect(px + 14, py + 15 + (s % 5), 4, 4);
-      ctx.strokeStyle = "rgba(0, 0, 0, 0.18)";
+      ctx.fillStyle = "#362215";
+      ctx.fillRect(px + 13, py + 14 + (s % 6), 4, 4);
+
+      // Occasional tiny glint of ore so dirt feels rich
+      if ((gx * 13 + gy * 29) % 7 === 0) {
+        ctx.fillStyle = "rgba(245, 196, 81, 0.55)";
+        ctx.fillRect(px + 10 + (s % 16), py + 20, 3, 3);
+      }
+
+      // Crisp edge rim wherever dirt meets an open tunnel
+      ctx.fillStyle = "rgba(255, 224, 185, 0.08)";
+      if (gy > 0 && grid[gy - 1][gx] !== TILE.DIRT && grid[gy - 1][gx] !== TILE.WALL) {
+        ctx.fillRect(px, py, TILE_SIZE, 3);
+      }
+      ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+      if (gy < GRID_ROWS - 1 && grid[gy + 1][gx] !== TILE.DIRT && grid[gy + 1][gx] !== TILE.WALL) {
+        ctx.fillRect(px, py + TILE_SIZE - 3, TILE_SIZE, 3);
+      }
+
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.2)";
       ctx.strokeRect(px + 0.5, py + 0.5, TILE_SIZE - 1, TILE_SIZE - 1);
     }
 
-    drawWall(ctx, px, py) {
-      ctx.fillStyle = "#303846";
+    drawWall(ctx, px, py, gx, gy) {
+      // Heavy reinforced bedrock/steel shaft wall
+      ctx.fillStyle = (gx + gy) % 2 === 0 ? "#2a313d" : "#262c37";
       ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
 
-      // Bevel & rivets
-      ctx.fillStyle = "#3e495a";
-      ctx.fillRect(px + 2, py + 2, TILE_SIZE - 4, 5);
-      ctx.fillStyle = "#202630";
-      ctx.fillRect(px + 2, py + TILE_SIZE - 7, TILE_SIZE - 4, 5);
+      // Subtle diagonal brace
+      ctx.strokeStyle = "rgba(18, 22, 28, 0.55)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(px + 4, py + TILE_SIZE - 4);
+      ctx.lineTo(px + TILE_SIZE - 4, py + 4);
+      ctx.stroke();
 
-      ctx.strokeStyle = "#1b2028";
+      // Top & bottom metallic bevel
+      ctx.fillStyle = "#3c4657";
+      ctx.fillRect(px + 2, py + 2, TILE_SIZE - 4, 4);
+      ctx.fillStyle = "#1a1f27";
+      ctx.fillRect(px + 2, py + TILE_SIZE - 6, TILE_SIZE - 4, 4);
+
+      ctx.strokeStyle = "#151920";
       ctx.lineWidth = 1.5;
       ctx.strokeRect(px + 1, py + 1, TILE_SIZE - 2, TILE_SIZE - 2);
 
-      ctx.fillStyle = "#59667a";
+      // Corner rivets
+      ctx.fillStyle = "#5c6a80";
       for (const [rx, ry] of [
         [6, 6],
         [TILE_SIZE - 6, 6],
@@ -160,7 +268,7 @@
         [TILE_SIZE - 6, TILE_SIZE - 6],
       ]) {
         ctx.beginPath();
-        ctx.arc(px + rx, py + ry, 2, 0, Math.PI * 2);
+        ctx.arc(px + rx, py + ry, 1.8, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -172,28 +280,39 @@
 
       ctx.save();
       if (falling) {
-        ctx.shadowColor = "rgba(255, 160, 60, 0.45)";
-        ctx.shadowBlur = 10;
+        ctx.shadowColor = "rgba(255, 160, 60, 0.55)";
+        ctx.shadowBlur = 12;
       }
 
       const grad = ctx.createRadialGradient(cx - 5, cy - 6, 3, cx, cy, r);
-      grad.addColorStop(0, "#b8c0cc");
-      grad.addColorStop(0.65, "#6b7380");
-      grad.addColorStop(1, "#3d434d");
+      grad.addColorStop(0, "#c8d0dc");
+      grad.addColorStop(0.6, "#757e8c");
+      grad.addColorStop(1, "#383e47");
 
+      // Slightly faceted rocky silhouette
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.moveTo(cx - r * 0.85, cy - r * 0.25);
+      ctx.lineTo(cx - r * 0.35, cy - r * 0.92);
+      ctx.lineTo(cx + r * 0.45, cy - r * 0.85);
+      ctx.lineTo(cx + r * 0.95, cy - r * 0.15);
+      ctx.lineTo(cx + r * 0.72, cy + r * 0.72);
+      ctx.lineTo(cx - r * 0.12, cy + r * 0.96);
+      ctx.lineTo(cx - r * 0.86, cy + r * 0.55);
+      ctx.closePath();
       ctx.fill();
 
-      ctx.strokeStyle = "#272b33";
+      ctx.strokeStyle = "#1f2329";
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Highlight chip
-      ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+      // Highlight facet
+      ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
       ctx.beginPath();
-      ctx.arc(cx - 5, cy - 6, 4, 0, Math.PI * 2);
+      ctx.moveTo(cx - r * 0.32, cy - r * 0.78);
+      ctx.lineTo(cx + r * 0.25, cy - r * 0.72);
+      ctx.lineTo(cx - r * 0.1, cy - r * 0.28);
+      ctx.closePath();
       ctx.fill();
       ctx.restore();
     }
@@ -280,6 +399,26 @@
       const cx = px + TILE_SIZE / 2;
       const cy = py + TILE_SIZE / 2;
       const step = Math.sin(t * 8) * 0.8;
+
+      // Directional headlamp cone
+      const dir = facing < 0 ? -1 : 1;
+      const cone = ctx.createRadialGradient(
+        cx + dir * 10,
+        cy - 8 + step,
+        4,
+        cx + dir * 64,
+        cy - 6 + step,
+        85
+      );
+      cone.addColorStop(0, "rgba(255, 240, 170, 0.24)");
+      cone.addColorStop(1, "rgba(255, 220, 120, 0)");
+      ctx.fillStyle = cone;
+      ctx.beginPath();
+      ctx.moveTo(cx + dir * 6, cy - 10 + step);
+      ctx.lineTo(cx + dir * 108, cy - 42 + step);
+      ctx.lineTo(cx + dir * 108, cy + 28 + step);
+      ctx.closePath();
+      ctx.fill();
 
       // Suit body (high-contrast rescue orange/cyan)
       ctx.fillStyle = "#ff6b35";

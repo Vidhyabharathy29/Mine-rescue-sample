@@ -121,7 +121,9 @@
 
     restartLevel() {
       this.sound.ensureContext();
-      this.loadLevel(this.levelIndex, this.phase === "win" ? true : false);
+      this.heldDir = null;
+      this.moveTimer = 0;
+      this.loadLevel(this.levelIndex, false);
       this.phase = "playing";
       this.emitHud();
       this.callbacks.onStateChange(this.phase);
@@ -141,9 +143,12 @@
 
     togglePause() {
       if (this.phase === "playing") {
+        this.heldDir = null;
         this.phase = "paused";
         this.callbacks.onStateChange(this.phase);
       } else if (this.phase === "paused") {
+        this.heldDir = null;
+        this.lastFrameTime = performance.now();
         this.phase = "playing";
         this.callbacks.onStateChange(this.phase);
       }

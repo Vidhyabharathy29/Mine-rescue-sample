@@ -141,9 +141,18 @@
       }
     },
     onStateChange(phase) {
-      if (phase === "playing") showOnlyOverlay(null);
-      else if (phase === "paused") showOnlyOverlay(overlayPause);
-      else if (phase === "start") showOnlyOverlay(overlayStart);
+      if (phase === "playing") {
+        showOnlyOverlay(null);
+        btnPause.textContent = "⏸";
+        btnPause.setAttribute("aria-label", "Pause");
+      } else if (phase === "paused") {
+        showOnlyOverlay(overlayPause);
+        btnPause.textContent = "▶";
+        btnPause.setAttribute("aria-label", "Resume");
+      } else if (phase === "start") {
+        showOnlyOverlay(overlayStart);
+        btnPause.textContent = "⏸";
+      }
     },
     onWin({ levelIndex, score, missionBonus, oxygenBonus, oxygenPct, isFinal }) {
       if (!progress.completed.includes(levelIndex)) {

@@ -320,41 +320,85 @@
     }
 
     drawMiner(ctx, px, py, t) {
-      const bob = Math.sin(t * 4) * 2;
+      const bob = Math.sin(t * 4) * 1.8;
+      const wave = Math.sin(t * 7) * 4;
       const cx = px + TILE_SIZE / 2;
       const cy = py + TILE_SIZE / 2 + bob;
 
-      // Soft pulsing beacon ring
-      ctx.strokeStyle = `rgba(255, 206, 68, ${(0.25 + 0.2 * Math.sin(t * 5)).toFixed(2)})`;
+      // Ground shadow
+      ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
+      ctx.beginPath();
+      ctx.ellipse(cx, py + TILE_SIZE - 5, 10, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pulsing amber rescue beacon ring
+      ctx.strokeStyle = `rgba(255, 206, 68, ${(0.3 + 0.25 * Math.sin(t * 5)).toFixed(2)})`;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(cx, cy, 15 + Math.sin(t * 5) * 2, 0, Math.PI * 2);
+      ctx.arc(cx, cy + 1, 15 + Math.sin(t * 5) * 2, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Body
+      // Soft warm glow behind worker
+      const glow = ctx.createRadialGradient(cx, cy - 2, 2, cx, cy - 2, 20);
+      glow.addColorStop(0, "rgba(255, 212, 70, 0.28)");
+      glow.addColorStop(1, "rgba(255, 180, 30, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 2, 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Waving arms signaling for help
+      ctx.strokeStyle = "#f2b705";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx - 6, cy + 2);
+      ctx.lineTo(cx - 12, cy - 4 + wave);
+      ctx.moveTo(cx + 6, cy + 2);
+      ctx.lineTo(cx + 12, cy - 4 - wave);
+      ctx.stroke();
+
+      // Work overalls body
       ctx.fillStyle = "#e09f1f";
+      ctx.strokeStyle = "#241908";
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.roundRect(cx - 7, cy - 1, 14, 13, 4);
       ctx.fill();
+      ctx.stroke();
+
+      // Reflective vest stripe
+      ctx.fillStyle = "#fff1a8";
+      ctx.fillRect(cx - 6, cy + 5, 12, 2.5);
 
       // Face
       ctx.fillStyle = "#f4cfa0";
       ctx.beginPath();
-      ctx.arc(cx, cy - 6, 6.5, 0, Math.PI * 2);
+      ctx.arc(cx, cy - 6, 6.2, 0, Math.PI * 2);
       ctx.fill();
 
-      // Hardhat
+      // Yellow hardhat + brim
       ctx.fillStyle = "#ffca2c";
       ctx.beginPath();
       ctx.arc(cx, cy - 8, 7.5, Math.PI, 0);
       ctx.closePath();
       ctx.fill();
+      ctx.fillStyle = "#d99b00";
+      ctx.fillRect(cx - 8, cy - 8.5, 16, 2.2);
 
-      // Headlamp
+      // Glowing headlamp
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
       ctx.arc(cx + 3, cy - 10, 2, 0, Math.PI * 2);
       ctx.fill();
+
+      // Small floating SOS dot/tag above hardhat for quick scanning
+      if (Math.sin(t * 4) > -0.3) {
+        ctx.fillStyle = "#ffe47a";
+        ctx.font = "bold 9px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("HELP", cx, cy - 17);
+      }
     }
 
     drawGas(ctx, px, py, t) {

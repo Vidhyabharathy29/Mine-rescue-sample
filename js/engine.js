@@ -62,6 +62,7 @@
       this.shiftInterval = lvl.shiftInterval || 0;
       this.shiftTimer = this.shiftInterval;
       this.shiftPhaseOpen = true;
+      this.movers = (lvl.movers || []).map((m) => ({ ...m }));
       this.physicsTimer = 0;
       this.moveTimer = 0;
 
@@ -467,6 +468,25 @@
           if (changed) {
             this.shake = Math.max(this.shake, 3);
             this.sound.boulderThud();
+          }
+        }
+      }
+
+      // Moving obstacles (patrolling hazard carts)
+      if (this.movers && this.movers.length > 0) {
+        for (const m of this.movers) {
+          m.x += m.dir * m.speed * dt;
+          if (m.x <= m.minX) {
+            m.x = m.minX;
+            m.dir = 1;
+          } else if (m.x >= m.maxX) {
+            m.x = m.maxX;
+            m.dir = -1;
+          }
+          if (Math.abs(m.x - this.player.x) < 0.55 && Math.abs(m.y - this.player.y) < 0.55) {
+            this.spawnParticles(this.player.x, this.player.y, "#ff5c5c", 14);
+            this.triggerGameOver("Hit by a runaway mine hazard.");
+            return;
           }
         }
       }

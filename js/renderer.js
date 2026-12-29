@@ -108,6 +108,54 @@
         }
       }
 
+      // Draw moving hazard obstacles (Level 5+)
+      if (state.movers && state.movers.length > 0) {
+        for (const m of state.movers) {
+          const mx = m.x * TILE_SIZE + TILE_SIZE / 2;
+          const my = m.y * TILE_SIZE + TILE_SIZE / 2;
+
+          // Subtle track rail spanning the patrol range
+          ctx.strokeStyle = "rgba(255, 95, 86, 0.22)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(m.minX * TILE_SIZE + 8, my + 8);
+          ctx.lineTo((m.maxX + 1) * TILE_SIZE - 8, my + 8);
+          ctx.stroke();
+
+          // Red hazard glow
+          const glow = ctx.createRadialGradient(mx, my, 2, mx, my, 20);
+          glow.addColorStop(0, "rgba(255, 80, 70, 0.45)");
+          glow.addColorStop(1, "rgba(255, 80, 70, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(mx, my, 20, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Armored hazard cart body
+          ctx.fillStyle = "#3a4250";
+          ctx.strokeStyle = "#ff5f56";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(mx - 13, my - 9, 26, 16, 4);
+          ctx.fill();
+          ctx.stroke();
+
+          // Blinking warning beacon
+          const blink = Math.sin(time * 12) > 0;
+          ctx.fillStyle = blink ? "#ff7b72" : "#a8322d";
+          ctx.beginPath();
+          ctx.arc(mx, my - 1, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Wheels
+          ctx.fillStyle = "#1b2028";
+          ctx.beginPath();
+          ctx.arc(mx - 8, my + 8, 3.5, 0, Math.PI * 2);
+          ctx.arc(mx + 8, my + 8, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
       // Draw player rescuer at smoothly interpolated position
       const drawX = (state.player.renderX ?? state.player.x) * TILE_SIZE;
       const drawY = (state.player.renderY ?? state.player.y) * TILE_SIZE;

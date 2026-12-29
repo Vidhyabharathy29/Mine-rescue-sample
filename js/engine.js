@@ -390,7 +390,7 @@
       if (this.health <= 0) {
         this.triggerGameOver(reason);
       } else {
-        this.sound.fail();
+        this.sound.hurt();
         this.emitHud();
       }
     }

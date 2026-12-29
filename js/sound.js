@@ -78,6 +78,10 @@
       });
     }
 
+    hurt() {
+      this.tone(180, 0.14, "sawtooth", 0.09, 85);
+    }
+
     fail() {
       this.tone(240, 0.22, "sawtooth", 0.1, 70);
       setTimeout(() => this.tone(140, 0.3, "sawtooth", 0.09, 55), 140);

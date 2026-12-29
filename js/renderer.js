@@ -398,57 +398,119 @@
     drawPlayer(ctx, px, py, facing, t) {
       const cx = px + TILE_SIZE / 2;
       const cy = py + TILE_SIZE / 2;
-      const step = Math.sin(t * 8) * 0.8;
+      const dir = facing < 0 ? -1 : 1;
+      const bob = Math.sin(t * 7) * 1.1;
+
+      // Subtle visibility ring + ground shadow so the rescuer pops in dark tunnels
+      ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 15, 11, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(46, 196, 182, 0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy + 1, 17, 0, Math.PI * 2);
+      ctx.stroke();
 
       // Directional headlamp cone
-      const dir = facing < 0 ? -1 : 1;
       const cone = ctx.createRadialGradient(
         cx + dir * 10,
-        cy - 8 + step,
+        cy - 8 + bob,
         4,
-        cx + dir * 64,
-        cy - 6 + step,
-        85
+        cx + dir * 66,
+        cy - 6 + bob,
+        90
       );
-      cone.addColorStop(0, "rgba(255, 240, 170, 0.24)");
+      cone.addColorStop(0, "rgba(255, 244, 180, 0.28)");
       cone.addColorStop(1, "rgba(255, 220, 120, 0)");
       ctx.fillStyle = cone;
       ctx.beginPath();
-      ctx.moveTo(cx + dir * 6, cy - 10 + step);
-      ctx.lineTo(cx + dir * 108, cy - 42 + step);
-      ctx.lineTo(cx + dir * 108, cy + 28 + step);
+      ctx.moveTo(cx + dir * 6, cy - 10 + bob);
+      ctx.lineTo(cx + dir * 112, cy - 44 + bob);
+      ctx.lineTo(cx + dir * 112, cy + 28 + bob);
       ctx.closePath();
       ctx.fill();
 
-      // Suit body (high-contrast rescue orange/cyan)
-      ctx.fillStyle = "#ff6b35";
+      ctx.save();
+      ctx.translate(cx, cy + bob);
+      ctx.scale(dir, 1);
+
+      // Oxygen tank backpack (behind torso)
+      ctx.fillStyle = "#5c7080";
       ctx.beginPath();
-      ctx.roundRect(cx - 8, cy - 2, 16, 15, 5);
+      ctx.roundRect(-11, -3, 6, 12, 2);
+      ctx.fill();
+      ctx.fillStyle = "#38d399";
+      ctx.fillRect(-10, -1, 4, 2);
+
+      // Boots
+      ctx.fillStyle = "#222730";
+      ctx.beginPath();
+      ctx.roundRect(-6, 11, 5, 4, 1.5);
+      ctx.roundRect(1, 11, 5, 4, 1.5);
       ctx.fill();
 
-      // Reflective vest stripe
-      ctx.fillStyle = "#e8f7ee";
-      ctx.fillRect(cx - 7, cy + 4, 14, 3);
+      // High-visibility orange rescue suit torso
+      ctx.fillStyle = "#ff6b35";
+      ctx.strokeStyle = "#241610";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(-7, -2, 14, 14, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Reflective safety vest stripes
+      ctx.fillStyle = "#f4f775";
+      ctx.fillRect(-6, 5, 12, 2.5);
+      ctx.fillRect(-2, -1, 4, 6);
+
+      // Small pickaxe held in front hand
+      ctx.strokeStyle = "#8a5d3b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(5, 5);
+      ctx.lineTo(13, -3);
+      ctx.stroke();
+      ctx.strokeStyle = "#cfd8e3";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(12, -2, 4.5, -Math.PI * 0.85, Math.PI * 0.25);
+      ctx.stroke();
 
       // Head
       ctx.fillStyle = "#ffd7b5";
+      ctx.strokeStyle = "#241610";
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(cx, cy - 6 + step, 7, 0, Math.PI * 2);
+      ctx.arc(0, -7, 6.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Eye facing forward
+      ctx.fillStyle = "#1b2028";
+      ctx.beginPath();
+      ctx.arc(3, -6.5, 1.2, 0, Math.PI * 2);
       ctx.fill();
 
-      // Helmet
+      // Teal rescue helmet + brim
       ctx.fillStyle = "#2ec4b6";
       ctx.beginPath();
-      ctx.arc(cx, cy - 8 + step, 8, Math.PI, 0);
+      ctx.arc(0, -9, 7.8, Math.PI, 0);
       ctx.closePath();
       ctx.fill();
+      ctx.fillStyle = "#1fa396";
+      ctx.fillRect(-8, -9.5, 17, 2.5);
 
-      // Headlamp pointing in facing direction
-      const lx = cx + (facing < 0 ? -5 : 5);
-      ctx.fillStyle = "#fff4b8";
+      // Headlamp housing & glowing lens
+      ctx.fillStyle = "#2b3340";
+      ctx.fillRect(2, -13, 5, 4);
+      ctx.fillStyle = "#fff8c9";
       ctx.beginPath();
-      ctx.arc(lx, cy - 10 + step, 2.5, 0, Math.PI * 2);
+      ctx.arc(6.8, -11, 2.1, 0, Math.PI * 2);
       ctx.fill();
+
+      ctx.restore();
     }
   }
 

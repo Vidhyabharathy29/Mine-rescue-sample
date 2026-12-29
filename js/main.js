@@ -4,6 +4,7 @@
   const canvas = document.getElementById("gameCanvas");
   const levelLabel = document.getElementById("level-label");
   const hudMiners = document.getElementById("hud-miners");
+  const hudHealth = document.getElementById("hud-health");
   const hudOxygen = document.getElementById("hud-oxygen");
   const oxygenFill = document.getElementById("oxygen-fill");
   const hudScore = document.getElementById("hud-score");
@@ -69,6 +70,7 @@
 
   const progress = loadProgress();
   let lastScore = 0;
+  let lastHealth = 3;
 
   function renderLevelsGrid() {
     levelsGrid.innerHTML = "";
@@ -112,8 +114,15 @@
   }
 
   const game = new window.MineRescueGame(canvas, sound, {
-    onHudUpdate({ levelIndex, levelName, rescued, total, oxygenPct, timeLeft, score }) {
+    onHudUpdate({ levelIndex, levelName, rescued, total, oxygenPct, timeLeft, health, maxHealth, score }) {
       levelLabel.textContent = `Level ${levelIndex + 1} — ${levelName}`;
+      hudHealth.textContent = "♥".repeat(health) + "♡".repeat(Math.max(0, maxHealth - health));
+      if (health < lastHealth) {
+        hudHealth.classList.remove("hurt");
+        void hudHealth.offsetWidth;
+        hudHealth.classList.add("hurt");
+      }
+      lastHealth = health;
       hudMiners.textContent = `${rescued} / ${total}`;
       hudOxygen.textContent = `${oxygenPct}% · ${timeLeft}s`;
       oxygenFill.style.width = `${oxygenPct}%`;

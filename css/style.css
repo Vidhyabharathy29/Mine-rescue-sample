@@ -110,6 +110,21 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.health-hearts {
+  color: #f05a5b;
+  letter-spacing: 2px;
+  font-size: 14px;
+}
+
+.health-hearts.hurt {
+  animation: hurtFlash 0.35s ease;
+}
+
+@keyframes hurtFlash {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.2); }
+}
+
 .score-bump {
   color: var(--amber-strong);
   display: inline-block;

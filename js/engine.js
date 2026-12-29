@@ -17,6 +17,9 @@
       this.grid = [];
       this.fallingSet = new Set();
       this.player = { x: 1, y: 1, renderX: 1, renderY: 1, facing: 1 };
+      this.maxHealth = 3;
+      this.health = 3;
+      this.invulnTimer = 0;
       this.totalMiners = 0;
       this.rescuedMiners = 0;
       this.nearbyMiner = null;
@@ -56,6 +59,9 @@
       this.rescuedMiners = 0;
       this.nearbyMiner = null;
       this.exitUnlocked = false;
+      this.maxHealth = 3;
+      this.health = 3;
+      this.invulnTimer = 0;
       this.oxygen = lvl.oxygen;
       this.maxOxygen = lvl.oxygen;
       this.shiftingGates = (lvl.shiftingGates || []).map(([x, y]) => ({ x, y }));
@@ -198,7 +204,7 @@
       if (target === TILE.GAS) {
         this.player.x = nx;
         this.player.y = ny;
-        this.triggerGameOver("Overcome by a toxic gas pocket.");
+        this.damagePlayer(1, "Overcome by a toxic gas pocket.");
         return;
       }
 
@@ -323,13 +329,13 @@
             continue;
           }
 
-          // Falling boulder crushes player below
+          // Falling boulder damages player below
           if (wasFalling && playerBelow) {
             this.grid[y][x] = TILE.EMPTY;
             this.grid[y + 1][x] = TILE.BOULDER;
             this.shake = 10;
             this.spawnParticles(x, y + 1, "#d9dee6", 16);
-            this.triggerGameOver("Crushed by a falling boulder.");
+            this.damagePlayer(1, "Crushed by a falling boulder.");
             return;
           }
 
@@ -363,6 +369,23 @@
       }
 
       this.fallingSet = nextFalling;
+    }
+
+    damagePlayer(amount, reason) {
+      if (this.phase !== "playing" || this.invulnTimer > 0) return;
+
+      this.health = Math.max(0, this.health - amount);
+      this.invulnTimer = 1.2;
+      this.shake = Math.max(this.shake, 8);
+      this.spawnParticles(this.player.x, this.player.y, "#f05a5b", 12);
+      this.spawnText(this.player.x, this.player.y - 0.3, `-${amount} HP`, "#ff7b72");
+
+      if (this.health <= 0) {
+        this.triggerGameOver(reason);
+      } else {
+        this.sound.fail();
+        this.emitHud();
+      }
     }
 
     triggerGameOver(reason) {
@@ -439,6 +462,10 @@
 
       if (this.phase !== "playing") return;
 
+      if (this.invulnTimer > 0) {
+        this.invulnTimer = Math.max(0, this.invulnTimer - dt);
+      }
+
       // Held movement repeat
       if (this.heldDir) {
         this.moveTimer -= dt;
@@ -488,8 +515,7 @@
             m.dir = -1;
           }
           if (Math.abs(m.x - this.player.x) < 0.55 && Math.abs(m.y - this.player.y) < 0.55) {
-            this.spawnParticles(this.player.x, this.player.y, "#ff5c5c", 14);
-            this.triggerGameOver("Hit by a runaway mine hazard.");
+            this.damagePlayer(1, "Hit by a runaway mine hazard.");
             return;
           }
         }
@@ -513,6 +539,8 @@
         total: this.totalMiners,
         oxygenPct: Math.max(0, Math.round((this.oxygen / this.maxOxygen) * 100)),
         timeLeft: Math.ceil(Math.max(0, this.oxygen)),
+        health: this.health,
+        maxHealth: this.maxHealth,
         score: this.score,
       });
     }

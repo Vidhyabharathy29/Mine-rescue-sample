@@ -156,10 +156,12 @@
         }
       }
 
-      // Draw player rescuer at smoothly interpolated position
+      // Draw player rescuer at smoothly interpolated position (blinks briefly after taking damage)
       const drawX = (state.player.renderX ?? state.player.x) * TILE_SIZE;
       const drawY = (state.player.renderY ?? state.player.y) * TILE_SIZE;
-      this.drawPlayer(ctx, drawX, drawY, state.player.facing, time);
+      if (!state.invulnTimer || Math.floor(time * 16) % 2 === 0) {
+        this.drawPlayer(ctx, drawX, drawY, state.player.facing, time);
+      }
 
       // Draw [E] Rescue interaction prompt when near a trapped miner
       if (state.nearbyMiner && state.phase === "playing") {

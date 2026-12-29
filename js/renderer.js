@@ -36,6 +36,9 @@
       // Subtle background rock strata & timber supports inside open tunnels
       this.drawCavernBackdrop(ctx, state.grid, w, h, time);
 
+      // Highlight unstable tunnel zones beneath boulders so players can spot danger early
+      this.drawUnstableZones(ctx, state.grid, time);
+
       // Subtle grid lines for spatial clarity
       ctx.strokeStyle = "rgba(255, 255, 255, 0.025)";
       ctx.lineWidth = 1;
@@ -218,6 +221,44 @@
             ctx.arc(lx, ly, 2.5, 0, Math.PI * 2);
             ctx.fill();
           }
+        }
+      }
+    }
+
+    drawUnstableZones(ctx, grid, time) {
+      for (let y = 1; y < GRID_ROWS - 1; y++) {
+        for (let x = 1; x < GRID_COLS - 1; x++) {
+          if (grid[y][x] !== TILE.BOULDER) continue;
+          // If the space directly below a boulder is open or soft dirt, mark the shaft as unstable
+          const below = grid[y + 1][x];
+          if (below !== TILE.EMPTY && below !== TILE.DIRT) continue;
+
+          const px = x * TILE_SIZE;
+          const py = (y + 1) * TILE_SIZE;
+          const pulse = 0.25 + 0.2 * Math.sin(time * 5 + x * 1.3 + y);
+
+          // Faint amber hazard tint at the ceiling of the unstable zone
+          if (below === TILE.EMPTY) {
+            ctx.fillStyle = `rgba(245, 176, 39, ${(pulse * 0.35).toFixed(3)})`;
+            ctx.fillRect(px + 2, py + 1, TILE_SIZE - 4, 8);
+
+            // Falling dust specks warning that the rock above is loose
+            const dropY = ((time * 38 + x * 17) % (TILE_SIZE - 6)) + 3;
+            ctx.fillStyle = `rgba(210, 190, 155, ${pulse.toFixed(2)})`;
+            ctx.fillRect(px + 10, py + dropY, 2, 2);
+            ctx.fillRect(px + 26, py + ((dropY + 14) % (TILE_SIZE - 6)) + 3, 2, 2);
+          }
+
+          // Small hazard crack marks underneath the boulder edge
+          ctx.strokeStyle = `rgba(255, 190, 80, ${(pulse * 0.9).toFixed(2)})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(px + 12, py + 1);
+          ctx.lineTo(px + 16, py + 6);
+          ctx.lineTo(px + 14, py + 10);
+          ctx.moveTo(px + 28, py + 1);
+          ctx.lineTo(px + 24, py + 6);
+          ctx.stroke();
         }
       }
     }

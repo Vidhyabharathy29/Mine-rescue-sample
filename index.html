@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mine Rescue</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud-bar">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">⛏</span>
+        <div>
+          <h1>Mine Rescue</h1>
+          <span class="subtitle" id="level-label">Level 1 — Upper Shaft</span>
+        </div>
+      </div>
+
+      <div class="stats" role="status" aria-live="polite">
+        <div class="stat-pill">
+          <span class="stat-label">Miners</span>
+          <span class="stat-value" id="hud-miners">0 / 3</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Oxygen</span>
+          <div class="oxygen-meter" aria-hidden="true">
+            <div class="oxygen-fill" id="oxygen-fill"></div>
+          </div>
+          <span class="stat-value" id="hud-oxygen">100%</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Score</span>
+          <span class="stat-value" id="hud-score">0</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button type="button" class="icon-btn" id="btn-mute" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        <button type="button" class="icon-btn" id="btn-restart" title="Restart Level (R)" aria-label="Restart Level">↺</button>
+        <button type="button" class="icon-btn" id="btn-pause" title="Pause (P)" aria-label="Pause">⏸</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <div class="canvas-frame">
+        <canvas id="gameCanvas" width="800" height="560" aria-label="Mine Rescue gameplay canvas"></canvas>
+
+        <!-- Start Overlay -->
+        <div class="overlay" id="overlay-start">
+          <div class="overlay-card">
+            <div class="hazard-stripe"></div>
+            <h2>Mine Rescue</h2>
+            <p class="overlay-lead">
+              Dig through the unstable shaft, avoid falling boulders and toxic gas pockets,
+              rescue every trapped miner, and reach the extraction lift before oxygen runs out.
+            </p>
+            <div class="controls-grid">
+              <div><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move &amp; Dig</div>
+              <div><kbd>R</kbd> Restart Level</div>
+              <div><kbd>P</kbd> Pause / Resume</div>
+              <div><kbd>M</kbd> Mute Audio</div>
+            </div>
+            <button type="button" class="primary-btn" id="btn-start">Start Rescue</button>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div class="overlay hidden" id="overlay-pause">
+          <div class="overlay-card compact">
+            <h2>Paused</h2>
+            <p class="overlay-lead">Take a breather. The shaft is holding.</p>
+            <div class="btn-row">
+              <button type="button" class="primary-btn" id="btn-resume">Resume</button>
+              <button type="button" class="secondary-btn" id="btn-pause-restart">Restart</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Level Complete / Victory Overlay -->
+        <div class="overlay hidden" id="overlay-win">
+          <div class="overlay-card compact">
+            <h2 id="win-title">Shaft Cleared!</h2>
+            <p class="overlay-lead" id="win-message">All miners extracted safely.</p>
+            <div class="summary-stats">
+              <div><span>Score</span><strong id="win-score">0</strong></div>
+              <div><span>Oxygen Left</span><strong id="win-oxygen">0%</strong></div>
+            </div>
+            <button type="button" class="primary-btn" id="btn-next-level">Next Shaft</button>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div class="overlay hidden" id="overlay-gameover">
+          <div class="overlay-card compact">
+            <h2>Rescue Failed</h2>
+            <p class="overlay-lead" id="gameover-reason">Crushed by a falling boulder.</p>
+            <div class="summary-stats">
+              <div><span>Score</span><strong id="gameover-score">0</strong></div>
+              <div><span>Level</span><strong id="gameover-level">1</strong></div>
+            </div>
+            <button type="button" class="primary-btn" id="btn-retry">Try Again</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Touch Controls for Mobile / Small Screens -->
+      <div class="touch-controls" aria-label="On-screen movement controls">
+        <button type="button" class="dpad-btn up" data-dir="up" aria-label="Move Up">▲</button>
+        <div class="dpad-middle">
+          <button type="button" class="dpad-btn" data-dir="left" aria-label="Move Left">◀</button>
+          <button type="button" class="dpad-btn" data-dir="down" aria-label="Move Down">▼</button>
+          <button type="button" class="dpad-btn" data-dir="right" aria-label="Move Right">▶</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer-hint">
+      <span>Goal: Collect all <strong>yellow miners</strong> to unlock the <strong>green extraction lift</strong>.</span>
+      <span class="sep">•</span>
+      <span>Tip: Boulders roll off other boulders and fall into dug tunnels!</span>
+    </footer>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

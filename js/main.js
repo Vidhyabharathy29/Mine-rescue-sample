@@ -1,0 +1,141 @@
+(function () {
+  "use strict";
+
+  const canvas = document.getElementById("gameCanvas");
+  const levelLabel = document.getElementById("level-label");
+  const hudMiners = document.getElementById("hud-miners");
+  const hudOxygen = document.getElementById("hud-oxygen");
+  const oxygenFill = document.getElementById("oxygen-fill");
+  const hudScore = document.getElementById("hud-score");
+
+  const overlayStart = document.getElementById("overlay-start");
+  const overlayPause = document.getElementById("overlay-pause");
+  const overlayWin = document.getElementById("overlay-win");
+  const overlayGameOver = document.getElementById("overlay-gameover");
+
+  const winTitle = document.getElementById("win-title");
+  const winMessage = document.getElementById("win-message");
+  const winScore = document.getElementById("win-score");
+  const winOxygen = document.getElementById("win-oxygen");
+  const btnNextLevel = document.getElementById("btn-next-level");
+
+  const gameoverReason = document.getElementById("gameover-reason");
+  const gameoverScore = document.getElementById("gameover-score");
+  const gameoverLevel = document.getElementById("gameover-level");
+
+  const btnMute = document.getElementById("btn-mute");
+  const btnRestart = document.getElementById("btn-restart");
+  const btnPause = document.getElementById("btn-pause");
+  const btnStart = document.getElementById("btn-start");
+  const btnResume = document.getElementById("btn-resume");
+  const btnPauseRestart = document.getElementById("btn-pause-restart");
+  const btnRetry = document.getElementById("btn-retry");
+
+  const sound = new window.SoundFX();
+
+  function showOnlyOverlay(activeOverlay) {
+    [overlayStart, overlayPause, overlayWin, overlayGameOver].forEach((el) => {
+      el.classList.toggle("hidden", el !== activeOverlay);
+    });
+  }
+
+  const game = new window.MineRescueGame(canvas, sound, {
+    onHudUpdate({ levelIndex, levelName, rescued, total, oxygenPct, score }) {
+      levelLabel.textContent = `Level ${levelIndex + 1} — ${levelName}`;
+      hudMiners.textContent = `${rescued} / ${total}`;
+      hudOxygen.textContent = `${oxygenPct}%`;
+      oxygenFill.style.width = `${oxygenPct}%`;
+      oxygenFill.classList.toggle("low", oxygenPct <= 25);
+      hudScore.textContent = String(score);
+    },
+    onStateChange(phase) {
+      if (phase === "playing") showOnlyOverlay(null);
+      else if (phase === "paused") showOnlyOverlay(overlayPause);
+      else if (phase === "start") showOnlyOverlay(overlayStart);
+    },
+    onWin({ score, oxygenPct, isFinal }) {
+      winTitle.textContent = isFinal ? "All Shafts Cleared!" : "Shaft Cleared!";
+      winMessage.textContent = isFinal
+        ? "Every trapped miner is safely back on the surface."
+        : "All miners extracted safely. Ready for the next shaft?";
+      winScore.textContent = String(score);
+      winOxygen.textContent = `${oxygenPct}%`;
+      btnNextLevel.textContent = isFinal ? "Play Again" : "Next Shaft";
+      showOnlyOverlay(overlayWin);
+    },
+    onGameOver({ reason, score, level }) {
+      gameoverReason.textContent = reason;
+      gameoverScore.textContent = String(score);
+      gameoverLevel.textContent = String(level);
+      showOnlyOverlay(overlayGameOver);
+    },
+  });
+
+  // Buttons
+  btnStart.addEventListener("click", () => game.startGame());
+  btnResume.addEventListener("click", () => game.togglePause());
+  btnPause.addEventListener("click", () => game.togglePause());
+  btnRestart.addEventListener("click", () => game.restartLevel());
+  btnPauseRestart.addEventListener("click", () => game.restartLevel());
+  btnRetry.addEventListener("click", () => game.restartLevel());
+  btnNextLevel.addEventListener("click", () => game.nextLevel());
+
+  btnMute.addEventListener("click", () => {
+    const muted = sound.toggleMute();
+    btnMute.textContent = muted ? "🔇" : "🔊";
+  });
+
+  // Keyboard controls
+  const KEY_TO_DIR = {
+    ArrowUp: "up",
+    KeyW: "up",
+    ArrowDown: "down",
+    KeyS: "down",
+    ArrowLeft: "left",
+    KeyA: "left",
+    ArrowRight: "right",
+    KeyD: "right",
+  };
+
+  window.addEventListener("keydown", (e) => {
+    if (e.code in KEY_TO_DIR) {
+      e.preventDefault();
+      if (!e.repeat) {
+        game.setHeldDirection(KEY_TO_DIR[e.code]);
+      }
+      return;
+    }
+
+    if (e.code === "KeyR" && game.phase !== "start") {
+      game.restartLevel();
+    } else if (e.code === "KeyP" && (game.phase === "playing" || game.phase === "paused")) {
+      game.togglePause();
+    } else if (e.code === "KeyM") {
+      const muted = sound.toggleMute();
+      btnMute.textContent = muted ? "🔇" : "🔊";
+    } else if (e.code === "Enter" && game.phase === "start") {
+      game.startGame();
+    }
+  });
+
+  window.addEventListener("keyup", (e) => {
+    if (e.code in KEY_TO_DIR) {
+      game.clearHeldDirection(KEY_TO_DIR[e.code]);
+    }
+  });
+
+  // On-screen touch / pointer D-pad
+  document.querySelectorAll(".dpad-btn").forEach((btn) => {
+    const dir = btn.dataset.dir;
+    const press = (e) => {
+      e.preventDefault();
+      game.setHeldDirection(dir);
+    };
+    const release = () => game.clearHeldDirection(dir);
+
+    btn.addEventListener("pointerdown", press);
+    btn.addEventListener("pointerup", release);
+    btn.addEventListener("pointerleave", release);
+    btn.addEventListener("pointercancel", release);
+  });
+})();

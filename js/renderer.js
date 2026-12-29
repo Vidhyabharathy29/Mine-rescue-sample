@@ -89,6 +89,27 @@
       const drawY = (state.player.renderY ?? state.player.y) * TILE_SIZE;
       this.drawPlayer(ctx, drawX, drawY, state.player.facing, time);
 
+      // Draw [E] Rescue interaction prompt when near a trapped miner
+      if (state.nearbyMiner && state.phase === "playing") {
+        const mx = state.nearbyMiner.x * TILE_SIZE + TILE_SIZE / 2;
+        const my = state.nearbyMiner.y * TILE_SIZE - 8 + Math.sin(time * 6) * 2;
+        ctx.save();
+        ctx.fillStyle = "rgba(18, 22, 28, 0.92)";
+        ctx.strokeStyle = "#ffca2c";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(mx - 38, my - 13, 76, 20, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffdf6b";
+        ctx.font = "bold 11px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("[E] RESCUE", mx, my - 3);
+        ctx.restore();
+      }
+
       // Draw particles
       for (const p of state.particles) {
         ctx.globalAlpha = Math.max(0, p.life / p.maxLife);

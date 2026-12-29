@@ -46,6 +46,9 @@
       <div class="canvas-frame">
         <canvas id="gameCanvas" width="800" height="560" aria-label="Mine Rescue gameplay canvas"></canvas>
 
+        <!-- Rescue Confirmation Toast -->
+        <div class="rescue-toast hidden" id="rescue-toast" role="status" aria-live="polite"></div>
+
         <!-- Main Menu Overlay -->
         <div class="overlay" id="overlay-start">
           <div class="overlay-card menu-card">
@@ -78,9 +81,9 @@
                 <h3>🎮 Player Controls</h3>
                 <div class="controls-grid compact-grid">
                   <div><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move &amp; Dig</div>
+                  <div><kbd>E</kbd> / <kbd>Space</kbd> Rescue Worker</div>
                   <div><kbd>P</kbd> Pause / Resume</div>
                   <div><kbd>R</kbd> Restart Level</div>
-                  <div><kbd>M</kbd> Mute Sound</div>
                 </div>
               </div>
 

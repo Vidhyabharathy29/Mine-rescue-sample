@@ -19,6 +19,7 @@
       this.player = { x: 1, y: 1, renderX: 1, renderY: 1, facing: 1 };
       this.totalMiners = 0;
       this.rescuedMiners = 0;
+      this.nearbyMiner = null;
       this.exitUnlocked = false;
       this.oxygen = 90;
       this.maxOxygen = 90;
@@ -53,6 +54,7 @@
       this.shake = 0;
       this.totalMiners = 0;
       this.rescuedMiners = 0;
+      this.nearbyMiner = null;
       this.exitUnlocked = false;
       this.oxygen = lvl.oxygen;
       this.maxOxygen = lvl.oxygen;
@@ -215,7 +217,13 @@
         return;
       }
 
-      // Move into empty, dirt, or miner
+      if (target === TILE.MINER) {
+        // Stop next to the miner and let the player press E / Space to rescue
+        this.nearbyMiner = { x: nx, y: ny };
+        return;
+      }
+
+      // Move into empty or dirt
       this.player.x = nx;
       this.player.y = ny;
 
@@ -224,25 +232,65 @@
         this.score += 10;
         this.sound.dig();
         this.spawnParticles(nx, ny, "#8c5f3d", 7);
-      } else if (target === TILE.MINER) {
-        this.grid[ny][nx] = TILE.EMPTY;
-        this.rescuedMiners++;
-        this.score += 250;
-        this.oxygen = Math.min(this.maxOxygen, this.oxygen + 8);
-        this.sound.rescue();
-        this.spawnParticles(nx, ny, "#ffca2c", 14);
-        this.spawnText(nx, ny, "+250", "#ffdf6b");
-
-        if (this.rescuedMiners >= this.totalMiners && !this.exitUnlocked) {
-          this.exitUnlocked = true;
-          this.sound.unlock();
-          this.spawnText(this.player.x, this.player.y - 0.5, "LIFT UNLOCKED!", "#55f0b5");
-        }
       } else {
         this.sound.step();
       }
 
+      this.updateNearbyMiner();
       this.emitHud();
+    }
+
+    updateNearbyMiner() {
+      const dirs = [
+        [0, -1],
+        [0, 1],
+        [-1, 0],
+        [1, 0],
+      ];
+      for (const [dx, dy] of dirs) {
+        const mx = this.player.x + dx;
+        const my = this.player.y + dy;
+        if (mx >= 0 && my >= 0 && mx < GRID_COLS && my < GRID_ROWS) {
+          if (this.grid[my][mx] === TILE.MINER) {
+            this.nearbyMiner = { x: mx, y: my };
+            return;
+          }
+        }
+      }
+      this.nearbyMiner = null;
+    }
+
+    interact() {
+      if (this.phase !== "playing") return;
+      this.updateNearbyMiner();
+      if (!this.nearbyMiner) return;
+
+      const { x, y } = this.nearbyMiner;
+      this.grid[y][x] = TILE.EMPTY;
+      this.rescuedMiners++;
+      this.score += 250;
+      this.oxygen = Math.min(this.maxOxygen, this.oxygen + 8);
+      this.sound.rescue();
+      this.spawnParticles(x, y, "#ffca2c", 16);
+      this.spawnText(x, y, "RESCUED! +250", "#ffdf6b");
+
+      let unlockedNow = false;
+      if (this.rescuedMiners >= this.totalMiners && !this.exitUnlocked) {
+        this.exitUnlocked = true;
+        unlockedNow = true;
+        this.sound.unlock();
+        this.spawnText(this.player.x, this.player.y - 0.5, "LIFT UNLOCKED!", "#55f0b5");
+      }
+
+      this.updateNearbyMiner();
+      this.emitHud();
+      if (this.callbacks.onRescue) {
+        this.callbacks.onRescue({
+          rescued: this.rescuedMiners,
+          total: this.totalMiners,
+          unlocked: unlockedNow,
+        });
+      }
     }
 
     stepPhysics() {

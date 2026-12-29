@@ -184,6 +184,28 @@ body {
   image-rendering: auto;
 }
 
+.rescue-toast {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(18, 34, 28, 0.94);
+  border: 1.5px solid var(--green);
+  color: #a9f7d7;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.rescue-toast.hidden {
+  display: none;
+}
+
 .overlay {
   position: absolute;
   inset: 0;

@@ -7,6 +7,8 @@
   const hudOxygen = document.getElementById("hud-oxygen");
   const oxygenFill = document.getElementById("oxygen-fill");
   const hudScore = document.getElementById("hud-score");
+  const rescueToast = document.getElementById("rescue-toast");
+  let toastTimer = null;
 
   const overlayStart = document.getElementById("overlay-start");
   const overlayInstructions = document.getElementById("overlay-instructions");
@@ -82,6 +84,16 @@
       gameoverLevel.textContent = String(level);
       showOnlyOverlay(overlayGameOver);
     },
+    onRescue({ rescued, total, unlocked }) {
+      rescueToast.textContent = unlocked
+        ? `Worker rescued! (${rescued}/${total}) — Extraction Lift Unlocked!`
+        : `Worker rescued! (${rescued}/${total}) +250 pts, +8s O₂`;
+      rescueToast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        rescueToast.classList.add("hidden");
+      }, 2400);
+    },
   });
 
   // Buttons
@@ -125,6 +137,14 @@
         if (idx !== -1) activeDirs.splice(idx, 1);
         activeDirs.push(dir);
         game.setHeldDirection(dir);
+      }
+      return;
+    }
+
+    if (e.code === "KeyE" || e.code === "Space") {
+      e.preventDefault();
+      if (!e.repeat && game.phase === "playing") {
+        game.interact();
       }
       return;
     }

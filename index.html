@@ -65,21 +65,40 @@
 
         <!-- Instructions Overlay -->
         <div class="overlay hidden" id="overlay-instructions">
-          <div class="overlay-card">
+          <div class="overlay-card instructions-card">
             <div class="hazard-stripe"></div>
-            <h2>Instructions</h2>
-            <ul class="info-list">
-              <li><strong>Objective:</strong> Rescue all trapped <em>yellow miners</em> to unlock the <em>green extraction lift</em>.</li>
-              <li><strong>Digging:</strong> Move into brown dirt tiles to carve tunnels through the mine.</li>
-              <li><strong>Boulders:</strong> Boulders fall into empty space below and roll off other boulders. You can push them sideways into open tunnels.</li>
-              <li><strong>Hazards:</strong> Avoid toxic green gas pockets and falling boulders.</li>
-              <li><strong>Oxygen:</strong> Keep an eye on your oxygen meter—each rescued miner restores a small boost.</li>
-            </ul>
-            <div class="controls-grid">
-              <div><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move &amp; Dig</div>
-              <div><kbd>R</kbd> Restart Level</div>
-              <div><kbd>P</kbd> Pause / Resume</div>
-              <div><kbd>M</kbd> Mute Audio</div>
+            <h2>How to Play</h2>
+            <div class="instructions-sections">
+              <div class="instr-box">
+                <h3>🎯 Rescue Objective</h3>
+                <p>Find and rescue every trapped <strong>yellow miner</strong> in the shaft. Once all miners are safe, head to the <strong>green lift</strong> to escape.</p>
+              </div>
+
+              <div class="instr-box">
+                <h3>🎮 Player Controls</h3>
+                <div class="controls-grid compact-grid">
+                  <div><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move &amp; Dig</div>
+                  <div><kbd>P</kbd> Pause / Resume</div>
+                  <div><kbd>R</kbd> Restart Level</div>
+                  <div><kbd>M</kbd> Mute Sound</div>
+                </div>
+              </div>
+
+              <div class="instr-box">
+                <h3>⚠️ Hazards</h3>
+                <p><strong>Falling Boulders:</strong> Rocks fall when you dig under them and roll off other rocks. Stay out of their path.</p>
+                <p><strong>Toxic Gas:</strong> Avoid the glowing green gas pockets—touching them ends the rescue.</p>
+              </div>
+
+              <div class="instr-box">
+                <h3>📜 Game Rules</h3>
+                <ul class="simple-rules">
+                  <li>Move into brown dirt to dig tunnels.</li>
+                  <li>Push boulders sideways if the space next to them is empty.</li>
+                  <li>Watch your <strong>oxygen bar</strong>—rescuing a miner gives you extra air and points.</li>
+                  <li>You lose if you run out of oxygen, hit gas, or get crushed by a rock.</li>
+                </ul>
+              </div>
             </div>
             <button type="button" class="primary-btn" id="btn-instructions-back">Back to Menu</button>
           </div>

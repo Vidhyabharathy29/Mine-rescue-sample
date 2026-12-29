@@ -60,9 +60,23 @@
             </p>
             <nav class="menu-buttons" aria-label="Main Menu">
               <button type="button" class="primary-btn menu-btn" id="btn-start">Play</button>
+              <button type="button" class="secondary-btn menu-btn" id="btn-levels">Select Level</button>
               <button type="button" class="secondary-btn menu-btn" id="btn-instructions">Instructions</button>
               <button type="button" class="secondary-btn menu-btn" id="btn-about">About</button>
             </nav>
+          </div>
+        </div>
+
+        <!-- Level Select Overlay -->
+        <div class="overlay hidden" id="overlay-levels">
+          <div class="overlay-card levels-card">
+            <div class="hazard-stripe"></div>
+            <h2>Select Shaft</h2>
+            <p class="overlay-lead">
+              Complete each rescue mission to unlock the next shaft.
+            </p>
+            <div class="levels-grid" id="levels-grid"></div>
+            <button type="button" class="secondary-btn" id="btn-levels-back">Back to Menu</button>
           </div>
         </div>
 

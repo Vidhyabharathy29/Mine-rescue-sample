@@ -11,6 +11,8 @@
   let toastTimer = null;
 
   const overlayStart = document.getElementById("overlay-start");
+  const overlayLevels = document.getElementById("overlay-levels");
+  const levelsGrid = document.getElementById("levels-grid");
   const overlayInstructions = document.getElementById("overlay-instructions");
   const overlayAbout = document.getElementById("overlay-about");
   const overlayPause = document.getElementById("overlay-pause");
@@ -31,6 +33,8 @@
   const btnRestart = document.getElementById("btn-restart");
   const btnPause = document.getElementById("btn-pause");
   const btnStart = document.getElementById("btn-start");
+  const btnLevels = document.getElementById("btn-levels");
+  const btnLevelsBack = document.getElementById("btn-levels-back");
   const btnInstructions = document.getElementById("btn-instructions");
   const btnInstructionsBack = document.getElementById("btn-instructions-back");
   const btnAbout = document.getElementById("btn-about");

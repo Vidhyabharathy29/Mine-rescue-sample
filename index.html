@@ -161,26 +161,35 @@
         <!-- Level Complete / Victory Overlay -->
         <div class="overlay hidden" id="overlay-win">
           <div class="overlay-card compact">
+            <div class="hazard-stripe"></div>
             <h2 id="win-title">Shaft Cleared!</h2>
             <p class="overlay-lead" id="win-message">All miners extracted safely.</p>
             <div class="summary-stats">
-              <div><span>Score</span><strong id="win-score">0</strong></div>
-              <div><span>Oxygen Left</span><strong id="win-oxygen">0%</strong></div>
+              <div><span>Rescued</span><strong id="win-rescued">0 / 0</strong></div>
+              <div><span>Final Score</span><strong id="win-score">0</strong></div>
             </div>
-            <button type="button" class="primary-btn" id="btn-next-level">Next Shaft</button>
+            <div class="btn-row">
+              <button type="button" class="primary-btn" id="btn-next-level">Next Shaft</button>
+              <button type="button" class="secondary-btn" id="btn-win-restart">Restart</button>
+              <button type="button" class="secondary-btn" id="btn-win-menu">Main Menu</button>
+            </div>
           </div>
         </div>
 
         <!-- Game Over Overlay -->
         <div class="overlay hidden" id="overlay-gameover">
           <div class="overlay-card compact">
+            <div class="hazard-stripe"></div>
             <h2>Rescue Failed</h2>
             <p class="overlay-lead" id="gameover-reason">Crushed by a falling boulder.</p>
             <div class="summary-stats">
-              <div><span>Score</span><strong id="gameover-score">0</strong></div>
-              <div><span>Level</span><strong id="gameover-level">1</strong></div>
+              <div><span>Rescued</span><strong id="gameover-rescued">0 / 0</strong></div>
+              <div><span>Final Score</span><strong id="gameover-score">0</strong></div>
             </div>
-            <button type="button" class="primary-btn" id="btn-retry">Try Again</button>
+            <div class="btn-row">
+              <button type="button" class="primary-btn" id="btn-retry">Restart</button>
+              <button type="button" class="secondary-btn" id="btn-gameover-menu">Main Menu</button>
+            </div>
           </div>
         </div>
       </div>

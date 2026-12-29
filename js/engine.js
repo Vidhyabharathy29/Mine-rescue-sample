@@ -225,6 +225,8 @@
           this.emitHud();
           this.callbacks.onWin({
             levelIndex: this.levelIndex,
+            rescued: this.rescuedMiners,
+            total: this.totalMiners,
             score: this.score,
             missionBonus,
             oxygenBonus,
@@ -400,6 +402,8 @@
       this.emitHud();
       this.callbacks.onGameOver({
         reason,
+        rescued: this.rescuedMiners,
+        total: this.totalMiners,
         score: this.score,
         level: this.levelIndex + 1,
       });

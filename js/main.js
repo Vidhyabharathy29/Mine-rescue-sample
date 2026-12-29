@@ -23,13 +23,16 @@
 
   const winTitle = document.getElementById("win-title");
   const winMessage = document.getElementById("win-message");
+  const winRescued = document.getElementById("win-rescued");
   const winScore = document.getElementById("win-score");
-  const winOxygen = document.getElementById("win-oxygen");
   const btnNextLevel = document.getElementById("btn-next-level");
+  const btnWinRestart = document.getElementById("btn-win-restart");
+  const btnWinMenu = document.getElementById("btn-win-menu");
 
   const gameoverReason = document.getElementById("gameover-reason");
+  const gameoverRescued = document.getElementById("gameover-rescued");
   const gameoverScore = document.getElementById("gameover-score");
-  const gameoverLevel = document.getElementById("gameover-level");
+  const btnGameoverMenu = document.getElementById("btn-gameover-menu");
 
   const btnMute = document.getElementById("btn-mute");
   const btnRestart = document.getElementById("btn-restart");
@@ -154,7 +157,7 @@
         btnPause.textContent = "⏸";
       }
     },
-    onWin({ levelIndex, score, missionBonus, oxygenBonus, oxygenPct, isFinal }) {
+    onWin({ levelIndex, rescued, total, score, missionBonus, oxygenBonus, isFinal }) {
       if (!progress.completed.includes(levelIndex)) {
         progress.completed.push(levelIndex);
       }
@@ -167,15 +170,15 @@
       winMessage.textContent = isFinal
         ? `Every trapped miner is safe! (+${missionBonus} mission bonus, +${oxygenBonus} O₂ bonus)`
         : `Mission complete! +${missionBonus} bonus & +${oxygenBonus} O₂ bonus awarded.`;
+      winRescued.textContent = `${rescued} / ${total}`;
       winScore.textContent = String(score);
-      winOxygen.textContent = `${oxygenPct}%`;
       btnNextLevel.textContent = isFinal ? "Play Again" : "Next Shaft";
       showOnlyOverlay(overlayWin);
     },
-    onGameOver({ reason, score, level }) {
+    onGameOver({ reason, rescued, total, score }) {
       gameoverReason.textContent = reason;
+      gameoverRescued.textContent = `${rescued} / ${total}`;
       gameoverScore.textContent = String(score);
-      gameoverLevel.textContent = String(level);
       showOnlyOverlay(overlayGameOver);
     },
     onRescue({ rescued, total, unlocked }) {
@@ -206,6 +209,15 @@
   btnRestart.addEventListener("click", () => game.restartLevel());
   btnPauseRestart.addEventListener("click", () => game.restartLevel());
   btnRetry.addEventListener("click", () => game.restartLevel());
+  btnWinRestart.addEventListener("click", () => game.restartLevel());
+  btnWinMenu.addEventListener("click", () => {
+    game.phase = "start";
+    showOnlyOverlay(overlayStart);
+  });
+  btnGameoverMenu.addEventListener("click", () => {
+    game.phase = "start";
+    showOnlyOverlay(overlayStart);
+  });
   btnNextLevel.addEventListener("click", () => game.nextLevel());
 
   btnMute.addEventListener("click", () => {

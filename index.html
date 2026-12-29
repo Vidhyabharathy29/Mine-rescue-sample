@@ -46,22 +46,59 @@
       <div class="canvas-frame">
         <canvas id="gameCanvas" width="800" height="560" aria-label="Mine Rescue gameplay canvas"></canvas>
 
-        <!-- Start Overlay -->
+        <!-- Main Menu Overlay -->
         <div class="overlay" id="overlay-start">
-          <div class="overlay-card">
+          <div class="overlay-card menu-card">
             <div class="hazard-stripe"></div>
+            <div class="menu-emblem" aria-hidden="true">⛏</div>
             <h2>Mine Rescue</h2>
             <p class="overlay-lead">
-              Dig through the unstable shaft, avoid falling boulders and toxic gas pockets,
-              rescue every trapped miner, and reach the extraction lift before oxygen runs out.
+              Navigate the unstable shaft, rescue every trapped miner, and reach the extraction lift.
             </p>
+            <nav class="menu-buttons" aria-label="Main Menu">
+              <button type="button" class="primary-btn menu-btn" id="btn-start">Play</button>
+              <button type="button" class="secondary-btn menu-btn" id="btn-instructions">Instructions</button>
+              <button type="button" class="secondary-btn menu-btn" id="btn-about">About</button>
+            </nav>
+          </div>
+        </div>
+
+        <!-- Instructions Overlay -->
+        <div class="overlay hidden" id="overlay-instructions">
+          <div class="overlay-card">
+            <div class="hazard-stripe"></div>
+            <h2>Instructions</h2>
+            <ul class="info-list">
+              <li><strong>Objective:</strong> Rescue all trapped <em>yellow miners</em> to unlock the <em>green extraction lift</em>.</li>
+              <li><strong>Digging:</strong> Move into brown dirt tiles to carve tunnels through the mine.</li>
+              <li><strong>Boulders:</strong> Boulders fall into empty space below and roll off other boulders. You can push them sideways into open tunnels.</li>
+              <li><strong>Hazards:</strong> Avoid toxic green gas pockets and falling boulders.</li>
+              <li><strong>Oxygen:</strong> Keep an eye on your oxygen meter—each rescued miner restores a small boost.</li>
+            </ul>
             <div class="controls-grid">
               <div><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move &amp; Dig</div>
               <div><kbd>R</kbd> Restart Level</div>
               <div><kbd>P</kbd> Pause / Resume</div>
               <div><kbd>M</kbd> Mute Audio</div>
             </div>
-            <button type="button" class="primary-btn" id="btn-start">Start Rescue</button>
+            <button type="button" class="primary-btn" id="btn-instructions-back">Back to Menu</button>
+          </div>
+        </div>
+
+        <!-- About Overlay -->
+        <div class="overlay hidden" id="overlay-about">
+          <div class="overlay-card compact">
+            <div class="hazard-stripe"></div>
+            <h2>About Mine Rescue</h2>
+            <p class="overlay-lead">
+              Mine Rescue is a browser-based underground puzzle-arcade game built with
+              HTML5 Canvas, CSS3, and vanilla JavaScript.
+            </p>
+            <div class="about-meta">
+              <div><span>Levels</span><strong>3 Shafts</strong></div>
+              <div><span>Audio</span><strong>Web Audio API</strong></div>
+            </div>
+            <button type="button" class="primary-btn" id="btn-about-back">Back to Menu</button>
           </div>
         </div>
 

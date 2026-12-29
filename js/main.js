@@ -9,6 +9,8 @@
   const hudScore = document.getElementById("hud-score");
 
   const overlayStart = document.getElementById("overlay-start");
+  const overlayInstructions = document.getElementById("overlay-instructions");
+  const overlayAbout = document.getElementById("overlay-about");
   const overlayPause = document.getElementById("overlay-pause");
   const overlayWin = document.getElementById("overlay-win");
   const overlayGameOver = document.getElementById("overlay-gameover");
@@ -27,6 +29,10 @@
   const btnRestart = document.getElementById("btn-restart");
   const btnPause = document.getElementById("btn-pause");
   const btnStart = document.getElementById("btn-start");
+  const btnInstructions = document.getElementById("btn-instructions");
+  const btnInstructionsBack = document.getElementById("btn-instructions-back");
+  const btnAbout = document.getElementById("btn-about");
+  const btnAboutBack = document.getElementById("btn-about-back");
   const btnResume = document.getElementById("btn-resume");
   const btnPauseRestart = document.getElementById("btn-pause-restart");
   const btnRetry = document.getElementById("btn-retry");
@@ -34,7 +40,14 @@
   const sound = new window.SoundFX();
 
   function showOnlyOverlay(activeOverlay) {
-    [overlayStart, overlayPause, overlayWin, overlayGameOver].forEach((el) => {
+    [
+      overlayStart,
+      overlayInstructions,
+      overlayAbout,
+      overlayPause,
+      overlayWin,
+      overlayGameOver,
+    ].forEach((el) => {
       el.classList.toggle("hidden", el !== activeOverlay);
     });
   }
@@ -73,6 +86,10 @@
 
   // Buttons
   btnStart.addEventListener("click", () => game.startGame());
+  btnInstructions.addEventListener("click", () => showOnlyOverlay(overlayInstructions));
+  btnInstructionsBack.addEventListener("click", () => showOnlyOverlay(overlayStart));
+  btnAbout.addEventListener("click", () => showOnlyOverlay(overlayAbout));
+  btnAboutBack.addEventListener("click", () => showOnlyOverlay(overlayStart));
   btnResume.addEventListener("click", () => game.togglePause());
   btnPause.addEventListener("click", () => game.togglePause());
   btnRestart.addEventListener("click", () => game.restartLevel());

@@ -267,6 +267,80 @@ kbd {
   border-radius: 5px;
 }
 
+.menu-card {
+  max-width: 390px;
+}
+
+.menu-emblem {
+  font-size: 30px;
+  margin-bottom: 6px;
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.menu-btn {
+  width: 100%;
+  padding: 12px 20px;
+  font-size: 15px;
+}
+
+.info-list {
+  list-style: none;
+  text-align: left;
+  font-size: 13px;
+  color: #cdd5e0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+  background: #14181e;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.info-list strong {
+  color: var(--amber-strong);
+}
+
+.info-list em {
+  color: #eef2f6;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.about-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.about-meta div {
+  background: #14181e;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.about-meta span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.about-meta strong {
+  font-size: 15px;
+  color: var(--text);
+}
+
 .summary-stats {
   display: grid;
   grid-template-columns: 1fr 1fr;

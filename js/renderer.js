@@ -84,8 +84,10 @@
         }
       }
 
-      // Draw player rescuer
-      this.drawPlayer(ctx, state.player.x * TILE_SIZE, state.player.y * TILE_SIZE, state.player.facing, time);
+      // Draw player rescuer at smoothly interpolated position
+      const drawX = (state.player.renderX ?? state.player.x) * TILE_SIZE;
+      const drawY = (state.player.renderY ?? state.player.y) * TILE_SIZE;
+      this.drawPlayer(ctx, drawX, drawY, state.player.facing, time);
 
       // Draw particles
       for (const p of state.particles) {

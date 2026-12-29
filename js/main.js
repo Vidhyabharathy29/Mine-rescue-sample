@@ -114,11 +114,17 @@
     KeyD: "right",
   };
 
+  const activeDirs = [];
+
   window.addEventListener("keydown", (e) => {
     if (e.code in KEY_TO_DIR) {
       e.preventDefault();
       if (!e.repeat) {
-        game.setHeldDirection(KEY_TO_DIR[e.code]);
+        const dir = KEY_TO_DIR[e.code];
+        const idx = activeDirs.indexOf(dir);
+        if (idx !== -1) activeDirs.splice(idx, 1);
+        activeDirs.push(dir);
+        game.setHeldDirection(dir);
       }
       return;
     }
@@ -137,7 +143,14 @@
 
   window.addEventListener("keyup", (e) => {
     if (e.code in KEY_TO_DIR) {
-      game.clearHeldDirection(KEY_TO_DIR[e.code]);
+      const dir = KEY_TO_DIR[e.code];
+      const idx = activeDirs.indexOf(dir);
+      if (idx !== -1) activeDirs.splice(idx, 1);
+      if (activeDirs.length > 0) {
+        game.setHeldDirection(activeDirs[activeDirs.length - 1]);
+      } else {
+        game.clearHeldDirection(dir);
+      }
     }
   });
 

@@ -16,7 +16,7 @@
 
       this.grid = [];
       this.fallingSet = new Set();
-      this.player = { x: 1, y: 1, facing: 1 };
+      this.player = { x: 1, y: 1, renderX: 1, renderY: 1, facing: 1 };
       this.totalMiners = 0;
       this.rescuedMiners = 0;
       this.exitUnlocked = false;
@@ -85,7 +85,7 @@
               row.push(TILE.EXIT);
               break;
             case "P":
-              this.player = { x, y, facing: 1 };
+              this.player = { x, y, renderX: x, renderY: y, facing: 1 };
               row.push(TILE.EMPTY);
               break;
             default:
@@ -374,6 +374,11 @@
         ft.life -= dt;
         if (ft.life <= 0) this.floatingTexts.splice(i, 1);
       }
+
+      // Smooth visual interpolation toward logical grid position
+      const lerp = 1 - Math.exp(-22 * dt);
+      this.player.renderX += (this.player.x - this.player.renderX) * lerp;
+      this.player.renderY += (this.player.y - this.player.renderY) * lerp;
 
       if (this.phase !== "playing") return;
 
